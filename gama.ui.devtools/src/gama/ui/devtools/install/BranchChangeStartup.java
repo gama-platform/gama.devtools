@@ -11,6 +11,9 @@
 package gama.ui.devtools.install;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -48,6 +51,13 @@ public final class BranchChangeStartup implements IStartup {
 		synchronized (BranchChangeStartup.class) {
 			stopped = false;
 			if (monitor != null) return;
+			try {
+				branches = branchSnapshot();
+				initialized = true;
+			} catch (IOException e) {
+				logFailure(new Status(IStatus.WARNING, GamaDevToolsActivator.PLUGIN_ID,
+						"Cannot prepare the GAMA Maven project directory.", e));
+			}
 			monitor = Job.create("Monitoring GAMA source branches", BranchChangeStartup::poll);
 			monitor.setSystem(true);
 			monitor.addJobChangeListener(new JobChangeAdapter() {
@@ -110,6 +120,7 @@ public final class BranchChangeStartup implements IStartup {
 			FileRepositoryBuilder builder = new FileRepositoryBuilder().findGitDir(location.toFile());
 			if (builder.getGitDir() == null) continue;
 			try (Repository repository = builder.build()) {
+				ensureMavenProjectDirectory(repository.getWorkTree().toPath());
 				String branch = repository.getFullBranch();
 				if (branch != null) {
 					result.put(repository.getDirectory().getAbsoluteFile().toPath().normalize().toString(), branch);
@@ -117,6 +128,20 @@ public final class BranchChangeStartup implements IStartup {
 			}
 		}
 		return result;
+	}
+
+	private static void ensureMavenProjectDirectory(final Path repositoryRoot) throws IOException {
+		if (repositoryRoot == null || !Files.isRegularFile(repositoryRoot.resolve("gama.parent/pom.xml"))) return;
+		Path mavenDirectory = repositoryRoot.resolve(".mvn");
+		Files.createDirectories(mavenDirectory);
+		Path config = mavenDirectory.resolve("maven.config");
+		if (!Files.exists(config)) {
+			try {
+				Files.createFile(config);
+			} catch (FileAlreadyExistsException ignored) {
+				// Another startup or Maven process created it concurrently.
+			}
+		}
 	}
 
 	private static void logFailure(final IStatus status) {
