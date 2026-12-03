@@ -11,7 +11,6 @@
 package gama.ui.devtools.install;
 
 import java.io.IOException;
-import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -134,14 +133,6 @@ public final class BranchChangeStartup implements IStartup {
 		if (repositoryRoot == null || !Files.isRegularFile(repositoryRoot.resolve("gama.parent/pom.xml"))) return;
 		Path mavenDirectory = repositoryRoot.resolve(".mvn");
 		Files.createDirectories(mavenDirectory);
-		Path config = mavenDirectory.resolve("maven.config");
-		if (!Files.exists(config)) {
-			try {
-				Files.createFile(config);
-			} catch (FileAlreadyExistsException ignored) {
-				// Another startup or Maven process created it concurrently.
-			}
-		}
 	}
 
 	private static void logFailure(final IStatus status) {
