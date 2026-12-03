@@ -2,11 +2,11 @@
 <?compositeMetadataRepository version="1.0.0"?>
 <repository name="GAMA Developer Tools" type="org.eclipse.equinox.internal.p2.metadata.repository.CompositeMetadataRepository" version="1.0.0">
   <properties size="1">
-    <property name="p2.timestamp" value="1796127913232" />
+    <property name="p2.timestamp" value="1796282238882" />
   </properties>
   <children size="3">
-    <child location="releases/44151667570-1" />
     <child location="releases/44159770508-1" />
     <child location="releases/46645536449-1" />
+    <child location="releases/47056631289-1" />
   </children>
 </repository>
