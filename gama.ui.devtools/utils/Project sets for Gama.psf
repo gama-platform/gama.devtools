@@ -10,6 +10,7 @@
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.export"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.batch"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.bdi"/>
+<project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.charts"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.database"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.dataframe"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.dxf"/>
@@ -110,6 +111,7 @@
 <item elementID="=gama.extension.traffic" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.rds" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.stats" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
+<item elementID="=gama.extension.charts" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.database" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.bdi" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.pedestrian" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
