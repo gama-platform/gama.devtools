@@ -10,6 +10,7 @@
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.documentation"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.export"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.batch"/>
+<project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.architectures"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.bdi"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.charts"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.extension.database"/>
@@ -121,6 +122,7 @@
 <item elementID="=gama.extension.osm" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.dataframe" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.batch" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
+<item elementID="=gama.extension.architectures" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.geopackage" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.sound" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.extension.network" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
