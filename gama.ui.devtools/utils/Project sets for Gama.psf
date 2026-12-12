@@ -4,6 +4,7 @@
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.annotations"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.api"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.core"/>
+<project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.server"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.dependencies"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.dev"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.documentation"/>
@@ -84,6 +85,7 @@
 <item elementID="=gama.annotations" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.dev" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.core" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
+<item elementID="=gama.server" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gaml.compiler" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.workspace" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.api" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
