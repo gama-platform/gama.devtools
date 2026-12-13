@@ -2,11 +2,12 @@
 <?compositeArtifactRepository version="1.0.0"?>
 <repository name="GAMA Developer Tools" type="org.eclipse.equinox.internal.p2.artifact.repository.CompositeArtifactRepository" version="1.0.0">
   <properties size="1">
-    <property name="p2.timestamp" value="1797138665598" />
+    <property name="p2.timestamp" value="1797179379438" />
   </properties>
-  <children size="3">
-    <child location="releases/48955383739-1" />
+  <children size="4">
     <child location="releases/48964123729-1" />
     <child location="releases/49070197049-1" />
+    <child location="releases/49134134477-1" />
+    <child location="https://mkesting.github.io/jautodoc-update/latest/" />
   </children>
 </repository>
