@@ -14,9 +14,15 @@ is needed for compiling and running GAMA; the guided setup below helps register 
 3. Select **GAMA Developer Tools**, then restart Eclipse.
 
 The feature requires [JAutodoc](https://jautodoc.sourceforge.net/), used for Javadoc and file headers.
-The update site references JAutodoc's own site (`https://mkesting.github.io/jautodoc-update/latest/`), so
-Eclipse installs it with the tools when it is missing (keep *Contact all update sites during install to
-find required software* checked). Existing installations get it with their next tools update.
+The published composite update site includes JAutodoc's own site
+(`https://mkesting.github.io/jautodoc-update/latest/`) as a child, so Eclipse can install it with the
+tools when it is missing without relying on discovery of other update sites. Existing installations
+get it with their next tools update.
+
+If an older published site reports that `net.sf.jautodoc.feature.feature.group` is missing, add
+`https://mkesting.github.io/jautodoc-update/latest/` under *Help > Install New Software...*, keep
+*Contact all update sites during install to find required software* checked, then retry installing
+**GAMA Developer Tools**.
 
 At each startup, the workspace is brought in line with the GAMA JAutodoc settings
 (`utils/JAutodoc Preferences for Gama.epf`), so changes to that file reach existing workspaces with the next

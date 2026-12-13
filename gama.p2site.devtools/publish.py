@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 # Only the newest releases are advertised: each child costs two requests on every p2 check.
 ADVERTISED_RELEASES = 3
+JAUTODOC_REPOSITORY = "https://mkesting.github.io/jautodoc-update/latest/"
 
 METADATA = ("content.jar", "content.xml", "content.xml.xz",
             "artifacts.jar", "artifacts.xml", "artifacts.xml.xz", "p2.index")
@@ -74,9 +75,11 @@ def assemble(incoming, site, release):
         })
         properties = ET.SubElement(root, "properties", size="1")
         ET.SubElement(properties, "property", name="p2.timestamp", value=str(int(time.time() * 1000)))
-        entries = ET.SubElement(root, "children", size=str(len(children)))
+        entries = ET.SubElement(root, "children", size=str(len(children) + 1))
         for child in children:
             ET.SubElement(entries, "child", location=f"releases/{child.name}")
+        # A child exposes dependencies even when p2 does not follow repository references.
+        ET.SubElement(entries, "child", location=JAUTODOC_REPOSITORY)
         ET.indent(root)
         filename = "compositeContent.xml" if kind == "Metadata" else "compositeArtifacts.xml"
         instruction = "compositeMetadataRepository" if kind == "Metadata" else "compositeArtifactRepository"

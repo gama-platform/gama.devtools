@@ -4,7 +4,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
-from publish import assemble
+from publish import JAUTODOC_REPOSITORY, assemble
 
 
 def repository(path, version):
@@ -36,7 +36,8 @@ class PublishTest(unittest.TestCase):
                 tree = ET.parse(site / name).getroot()
                 self.assertIn(f".p2.{kind}.repository.", tree.get("type"))
                 self.assertEqual([e.get("location") for e in tree.findall("children/child")],
-                                 ["releases/build-1", "releases/build-2"])
+                                 ["releases/build-1", "releases/build-2", JAUTODOC_REPOSITORY])
+                self.assertEqual(tree.find("children").get("size"), "3")
             assemble(one, site, "build-1")
             with self.assertRaises(ValueError):
                 assemble(two, site, "build-1")
@@ -58,7 +59,7 @@ class PublishTest(unittest.TestCase):
             self.assertFalse((site / "content.xml.xz").exists())
             self.assertIn("compositeContent.xml", (site / "p2.index").read_text())
             children = ET.parse(site / "compositeContent.xml").findall("children/child")
-            self.assertEqual(len(children), 2)
+            self.assertEqual(len(children), 3)
             assemble(incoming, site, "new")
 
     def test_invalid_input_does_not_modify_site(self):

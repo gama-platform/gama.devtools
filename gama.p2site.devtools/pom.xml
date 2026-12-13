@@ -8,8 +8,9 @@
   </parent>
   <!-- Update site of the GAMA Developer Tools, published on https://gama-platform.org/gama.devtools/
        by .github/workflows/publish-devtools.yaml. Only contains the devtools feature: its dependencies are
-       part of any Eclipse IDE with JDT and PDE, except JAutodoc, which p2 installs from the update site
-       referenced in category.xml. -->
+       part of any Eclipse IDE with JDT and PDE, except JAutodoc, whose update site publish.py adds
+       as a child of both published composite repositories. category.xml also references it for
+       clients using an individual build repository. -->
   <artifactId>gama.p2site.devtools</artifactId>
   <packaging>eclipse-repository</packaging>
   <build>
