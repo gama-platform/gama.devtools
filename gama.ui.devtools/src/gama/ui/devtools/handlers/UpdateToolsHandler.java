@@ -94,6 +94,7 @@ public class UpdateToolsHandler extends AbstractHandler implements IElementUpdat
 				final var artifacts = agent.getService(IArtifactRepositoryManager.class);
 				if (metadata == null || artifacts == null) return error("Eclipse provisioning services are unavailable.");
 				ui.getRepositoryTracker().addRepository(REPOSITORY, "GAMA Developer Tools", ui.getSession());
+				ui.getRepositoryTracker().addRepository(UpdateSite.JAUTODOC_REPOSITORY, "JAutodoc", ui.getSession());
 				final var newest = UpdateSite.latest(metadata, progress.split(40));
 				final URI newestRepository = newest.repository();
 				final var installedVersion = installed.toSet().stream().map(IInstallableUnit::getVersion)
@@ -101,8 +102,9 @@ public class UpdateToolsHandler extends AbstractHandler implements IElementUpdat
 				final var availableVersion = newest.unit().getVersion();
 				UpdateCheckStartup.setUpdateAvailable(availableVersion.compareTo(installedVersion) > 0);
 				artifacts.loadRepository(newestRepository, progress.split(5));
+				// The devtools feature requires JAutodoc, which the planner installs if it is missing.
 				final UpdateOperation operation = ui.getUpdateOperation(List.copyOf(installed.toSet()),
-						new URI[] { newestRepository });
+						new URI[] { newestRepository, UpdateSite.JAUTODOC_REPOSITORY });
 				final IStatus resolution = operation.resolveModal(progress.split(50));
 				if (resolution.getCode() == UpdateOperation.STATUS_NOTHING_TO_UPDATE) {
 					if (availableVersion.compareTo(installedVersion) > 0) {

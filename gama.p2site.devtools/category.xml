@@ -7,4 +7,5 @@
       <category name="gama.devtools"/>
    </feature>
    <category-def name="gama.devtools" label="GAMA Developer Tools"/>
+   <repository-reference location="https://mkesting.github.io/jautodoc-update/latest/" enable="true" name="JAutodoc"/>
 </site>

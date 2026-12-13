@@ -46,6 +46,7 @@ import org.eclipse.ui.PlatformUI;
 import gama.ui.devtools.install.CommunityCatalog;
 import gama.ui.devtools.GamaDevToolsActivator;
 import gama.ui.devtools.install.InstallModel;
+import gama.ui.devtools.install.JAutodocSettings;
 import gama.ui.devtools.install.InstallModel.Kind;
 import gama.ui.devtools.install.InstallModel.Project;
 import gama.ui.devtools.install.InstallModel.RemoteProject;
@@ -278,7 +279,8 @@ public class InstallSourcesWizard extends Wizard {
 			for (Object item : options.workingSets.getCheckedElements()) sets.add((String) item);
 		}
 		boolean eclipse = options.eclipse.getSelection(), cleanup = options.cleanup.getSelection(),
-				formatter = options.formatter.getSelection(), closeParent = options.closeParent.getSelection(),
+				formatter = options.formatter.getSelection(), jautodoc = options.jautodoc.getSelection(),
+				closeParent = options.closeParent.getSelection(),
 				includeBuild = options.includeBuild != null && options.includeBuild.getSelection();
 		Set<String> includedFeatures = new LinkedHashSet<>();
 		if (!run(options, monitor -> {
@@ -296,7 +298,7 @@ public class InstallSourcesWizard extends Wizard {
 						WorkspaceSetup.importProject(project, sub.split(1));
 					}
 					if (sub.isCanceled()) throw new OperationCanceledException();
-					WorkspaceSetup.preferences(eclipse, cleanup, formatter);
+					WorkspaceSetup.preferences(eclipse, cleanup, formatter, jautodoc);
 					sub.worked(1);
 					if (includeBuild) {
 						Map<Path, List<Project>> sources = new LinkedHashMap<>();
@@ -816,7 +818,7 @@ public class InstallSourcesWizard extends Wizard {
 	}
 
 	private final class OptionsPage extends WizardPage {
-		Button sets, explorers, eclipse, cleanup, formatter, closeParent, includeBuild;
+		Button sets, explorers, eclipse, cleanup, formatter, jautodoc, closeParent, includeBuild;
 		CheckboxTableViewer workingSets;
 
 		OptionsPage() {
@@ -870,8 +872,10 @@ public class InstallSourcesWizard extends Wizard {
 			eclipse = check(body, "Eclipse Preferences for Gama.epf", false, SWT.CHECK);
 			cleanup = check(body, "Cleanup rules for Gama.xml", false, SWT.CHECK);
 			formatter = check(body, "Code formatter rules for Gama.xml", false, SWT.CHECK);
+			jautodoc = check(body, JAutodocSettings.FILE, false, SWT.CHECK);
 			note(body, "The Eclipse preference export includes Java compiler, formatter and cleanup settings. "
-					+ "Project-specific settings still take precedence. No source files are formatted or cleaned up.");
+					+ "Project-specific settings still take precedence. No source files are formatted or cleaned up. "
+					+ "JAutodoc receives the GAMA settings you have not customized at startup; checking its file overwrites them all.");
 			closeParent = check(body, "Turn off Maven compilation by closing gama.parent (recommended)", true, SWT.CHECK);
 			includeBuild = check(body, "Include additional imported source features in GAMA launches and Maven/release builds",
 					false, SWT.CHECK);

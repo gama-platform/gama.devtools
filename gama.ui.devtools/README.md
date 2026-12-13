@@ -13,6 +13,21 @@ is needed for compiling and running GAMA; the guided setup below helps register 
 2. Add the update site `https://gama-platform.org/gama.devtools/`.
 3. Select **GAMA Developer Tools**, then restart Eclipse.
 
+The feature requires [JAutodoc](https://jautodoc.sourceforge.net/), used for Javadoc and file headers.
+The update site references JAutodoc's own site (`https://mkesting.github.io/jautodoc-update/latest/`), so
+Eclipse installs it with the tools when it is missing (keep *Contact all update sites during install to
+find required software* checked). Existing installations get it with their next tools update.
+
+At each startup, the workspace is brought in line with the GAMA JAutodoc settings
+(`utils/JAutodoc Preferences for Gama.epf`), so changes to that file reach existing workspaces with the next
+tools update. Devtools remembers the values it wrote: a setting is only updated while it is at JAutodoc's
+default or still holds that value, so settings customized in *Preferences > Java > JAutodoc* are kept.
+Checking that file in **Install GAMA sources** overwrites them all. The settings add the GAMA file header (its `${gama_version}`
+follows the version set in **Update Java headers...**), complete existing Javadoc without TODO markers,
+skip private and overriding members, use the Eclipse comment formatter, derive getter/setter comments from
+fields and expand common method prefixes (`get` → "Gets the", `is` → "Checks if", `compute` → "Computes
+the"...). The GAMA cleanup profile runs JAutodoc's Javadoc and header cleanups with these settings.
+
 Installing devtools does not install shared models or other GAMA extensions into Eclipse. The source
 installers below offer those projects for development in the workspace.
 
@@ -30,9 +45,10 @@ installation or update before using this command. Workspace launches and plugins
 must first be installed as the feature from the update site to use this action.
 
 Availability is also checked in the background at startup and every hour. When a newer version is
-published, the menu changes to **Update GAMA tools... (update available)**. These checks do not install
-anything or show dialogs; failures are recorded in Eclipse's Error Log and retried at the next hourly
-check. Workspace launches and dropins-only installations are skipped.
+published, the menu changes to **Update GAMA tools... (update available)**, and the first GAMA tools command
+invoked afterwards in the session asks whether to update now (the command continues either way). The
+background checks themselves do not install anything or show dialogs; failures are recorded in Eclipse's
+Error Log and retried at the next hourly check. Workspace launches and dropins-only installations are skipped.
 
 The menu fetches a fresh composite release list, bypassing the mutable descriptor's HTTP cache, then
 checks the newest published feature directly in its immutable release repository. This avoids
@@ -429,7 +445,7 @@ on the project instead. Normal GAMA users can install Copilot from GAMA's Suppor
 out sources or changing the default GAMA build.
 
 Preference import is **opt-in**, with separate checkboxes for `Eclipse Preferences for Gama.epf`,
-`Cleanup rules for Gama.xml` and `Code formatter rules for Gama.xml`. The named GAMA profiles are installed
+`Cleanup rules for Gama.xml`, `Code formatter rules for Gama.xml` and `JAutodoc Preferences for Gama.epf`. The named GAMA profiles are installed
 and selected, preserving other profiles. The Eclipse export also contains cleanup/formatter settings and
 **Java compiler defaults**; review that choice before importing it. Project-specific settings take
 precedence. Importing preferences does not rewrite, clean up or format source files.

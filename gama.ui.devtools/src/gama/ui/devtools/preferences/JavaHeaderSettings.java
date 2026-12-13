@@ -44,5 +44,6 @@ public final class JavaHeaderSettings {
 			settings.put("javaHeader.version", version);
 			settings.put("javaHeader.year", year);
 		}
+		gama.ui.devtools.install.JAutodocSettings.setGamaVersion(version);
 	}
 }

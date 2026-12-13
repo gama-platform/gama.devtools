@@ -24,10 +24,14 @@ public final class UpdateCheckStartup implements IStartup {
 
 	private static final long INTERVAL = 60 * 60 * 1000L;
 	private static volatile boolean updateAvailable;
+	private static volatile String versions = "";
 	private static Job job;
 	private static boolean stopped;
 
 	public static boolean isUpdateAvailable() { return updateAvailable; }
+
+	/** Describes the last versions compared by the background check, or an empty string. */
+	static String versions() { return versions; }
 
 	public static void setUpdateAvailable(boolean available) {
 		if (updateAvailable == available) return;
@@ -47,6 +51,7 @@ public final class UpdateCheckStartup implements IStartup {
 	public void earlyStartup() {
 		synchronized (UpdateCheckStartup.class) {
 			if (stopped || job != null) return;
+			UpdatePrompt.register();
 			job = Job.create("Checking for GAMA tools updates", monitor -> {
 				try {
 					var ui = ProvisioningUI.getDefaultUI();
@@ -66,6 +71,7 @@ public final class UpdateCheckStartup implements IStartup {
 					var installedVersion = installed.toSet().stream().map(IInstallableUnit::getVersion)
 							.max(java.util.Comparator.naturalOrder()).orElseThrow();
 					if (monitor.isCanceled()) return Status.CANCEL_STATUS;
+					versions = "Installed: " + installedVersion + "\nAvailable: " + latest.unit().getVersion();
 					setUpdateAvailable(latest.unit().getVersion().compareTo(installedVersion) > 0);
 					return Status.OK_STATUS;
 				} catch (OperationCanceledException e) {

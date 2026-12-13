@@ -26,6 +26,11 @@
       <url>https://download.eclipse.org/releases/2026-03/</url>
       <layout>p2</layout>
     </repository>
+    <repository>
+      <id>jautodoc</id>
+      <url>https://mkesting.github.io/jautodoc-update/latest/</url>
+      <layout>p2</layout>
+    </repository>
   </repositories>
 
   <build>

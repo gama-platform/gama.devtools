@@ -170,7 +170,8 @@ public final class WorkspaceSetup {
 		}
 	}
 
-	public static void preferences(final boolean eclipse, final boolean cleanup, final boolean formatter)
+	public static void preferences(final boolean eclipse, final boolean cleanup, final boolean formatter,
+			final boolean jautodoc)
 			throws Exception {
 		if (eclipse) {
 			IPreferencesService service = Platform.getPreferencesService();
@@ -197,6 +198,7 @@ public final class WorkspaceSetup {
 
 		if (cleanup) profile("Cleanup rules for Gama.xml", false);
 		if (formatter) profile("Code formatter rules for Gama.xml", true);
+		if (jautodoc) JAutodocSettings.apply(true);
 	}
 
 	private static void preserveProfiles(final ProfileStore store, final List<Profile> previous) throws Exception {

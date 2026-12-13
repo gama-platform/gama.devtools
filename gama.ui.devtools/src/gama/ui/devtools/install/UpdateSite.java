@@ -24,6 +24,8 @@ public final class UpdateSite {
 
 	public static final URI REPOSITORY = URI.create("https://gama-platform.org/gama.devtools/");
 	public static final String FEATURE_ID = "gama.feature.devtools.feature.group";
+	/** Required by the devtools feature, so updates must also see this repository. */
+	public static final URI JAUTODOC_REPOSITORY = URI.create("https://mkesting.github.io/jautodoc-update/latest/");
 
 	public record Release(IInstallableUnit unit, URI repository) {}
 

@@ -1,0 +1,24 @@
+# JAutodoc settings for GAMA, applied by GAMA Developer Tools (see gama.ui.devtools/README.md).
+# The ${gama_version} header variable is set from the GAMA > Update Java headers version.
+file_export_version=3.0
+/instance/net.sf.jautodoc/mode=mode_complete
+/instance/net.sf.jautodoc/visibility_public=true
+/instance/net.sf.jautodoc/visibility_protected=true
+/instance/net.sf.jautodoc/visibility_package=true
+/instance/net.sf.jautodoc/visibility_private=false
+/instance/net.sf.jautodoc/filter_types=true
+/instance/net.sf.jautodoc/filter_fields=true
+/instance/net.sf.jautodoc/filter_methods=true
+/instance/net.sf.jautodoc/filter_excloverriding=true
+/instance/net.sf.jautodoc/add_todo=false
+/instance/net.sf.jautodoc/create_dummy_doc=true
+/instance/net.sf.jautodoc/single_line_comment=true
+/instance/net.sf.jautodoc/use_internal_formatter=true
+/instance/net.sf.jautodoc/get_set_from_field=true
+/instance/net.sf.jautodoc/get_set_from_field_first=true
+/instance/net.sf.jautodoc/include_subpackages=true
+/instance/net.sf.jautodoc/add_header=true
+/instance/net.sf.jautodoc/replace_header=false
+/instance/net.sf.jautodoc/multi_header=false
+/instance/net.sf.jautodoc/header_text=/*******************************************************************************************************\n *\n * ${file_name}, in ${project_name}, is part of the source code of the GAMA modeling and simulation\n * platform (v.${gama_version}).\n *\n * (c) 2007-${year} UMI 209 UMMISCO IRD/SU & Partners (IRIT, MIAT, ESPACE-DEV, CTU)\n *\n * Visit https://github.com/gama-platform/gama for license information and contacts.\n *\n ********************************************************************************************************/
+/instance/net.sf.jautodoc/replacements=<?xml version="1.0" standalone="yes"?><replacements><replacement key="get" scope="1" mode="0">Gets the</replacement><replacement key="set" scope="1" mode="0">Sets the</replacement><replacement key="add" scope="1" mode="0">Adds the</replacement><replacement key="remove" scope="1" mode="0">Removes the</replacement><replacement key="edit" scope="1" mode="0">Edits the</replacement><replacement key="init" scope="1" mode="0">Initializes the</replacement><replacement key="parse" scope="1" mode="0">Parses the</replacement><replacement key="create" scope="1" mode="0">Creates the</replacement><replacement key="build" scope="1" mode="0">Builds the</replacement><replacement key="is" scope="1" mode="0">Checks if</replacement><replacement key="has" scope="1" mode="0">Checks for</replacement><replacement key="can" scope="1" mode="0">Can</replacement><replacement key="should" scope="1" mode="0">Should</replacement><replacement key="contains" scope="1" mode="0">Contains</replacement><replacement key="print" scope="1" mode="0">Prints the</replacement><replacement key="compute" scope="1" mode="0">Computes the</replacement><replacement key="find" scope="1" mode="0">Finds the</replacement><replacement key="update" scope="1" mode="0">Updates the</replacement><replacement key="load" scope="1" mode="0">Loads the</replacement><replacement key="save" scope="1" mode="0">Saves the</replacement><replacement key="read" scope="1" mode="0">Reads the</replacement><replacement key="write" scope="1" mode="0">Writes the</replacement><replacement key="register" scope="1" mode="0">Registers the</replacement><replacement key="copy" scope="1" mode="0">Copies the</replacement><replacement key="clear" scope="1" mode="0">Clears the</replacement><replacement key="reset" scope="1" mode="0">Resets the</replacement><replacement key="dispose" scope="1" mode="0">Disposes the</replacement><replacement key="draw" scope="1" mode="0">Draws the</replacement><replacement key="compile" scope="1" mode="0">Compiles the</replacement><replacement key="validate" scope="1" mode="0">Validates the</replacement><replacement key="apply" scope="1" mode="0">Applies the</replacement><replacement key="execute" scope="1" mode="0">Executes the</replacement><replacement key="process" scope="1" mode="0">Processes the</replacement><replacement key="handle" scope="1" mode="0">Handles the</replacement><replacement key="to" scope="1" mode="0">Converts to</replacement></replacements>

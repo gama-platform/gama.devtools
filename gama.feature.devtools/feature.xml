@@ -24,6 +24,10 @@
       See https://github.com/gama-platform/gama/blob/main/LICENSE for the full text.
    </license>
 
+   <requires>
+      <import feature="net.sf.jautodoc.feature" version="1.14.2" match="greaterOrEqual"/>
+   </requires>
+
    <plugin
          id="gama.ui.devtools"
          version="0.0.0"/>
