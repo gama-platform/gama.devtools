@@ -74,12 +74,29 @@ public final class UpdateSite {
 			var children = root.getElementsByTagName("child");
 			for (int i = 0; i < children.getLength(); i++) {
 				String location = ((Element) children.item(i)).getAttribute("location");
-				URI release = site.resolve(location).normalize();
-				if (location.isBlank() || !site.getScheme().equals(release.getScheme())
-						|| !site.getRawAuthority().equals(release.getRawAuthority())
-						|| !release.getPath().startsWith(site.resolve("releases/").getPath())
-						|| release.getQuery() != null || release.getFragment() != null) {
+				if (location.isBlank()) {
+					throw new IOException("Invalid release location in the update site: (empty)");
+				}
+				URI release;
+				try {
+					release = URI.create(location).normalize();
+				} catch (IllegalArgumentException e) {
 					throw new IOException("Invalid release location in the update site: " + location);
+				}
+				// Allow absolute URLs (e.g., for external dependencies like JAutoDoc)
+				if (release.isAbsolute()) {
+					// For absolute URLs, just verify they use the same scheme
+					if (!site.getScheme().equals(release.getScheme())) {
+						throw new IOException("Invalid release location in the update site: " + location);
+					}
+				} else {
+					// For relative paths, validate they're within the site's releases directory
+					release = site.resolve(location).normalize();
+					if (!site.getRawAuthority().equals(release.getRawAuthority())
+							|| !release.getPath().startsWith(site.resolve("releases/").getPath())
+							|| release.getQuery() != null || release.getFragment() != null) {
+						throw new IOException("Invalid release location in the update site: " + location);
+					}
 				}
 				releases.add(release);
 			}
