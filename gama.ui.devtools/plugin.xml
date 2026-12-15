@@ -25,6 +25,8 @@
          <commandParameter id="gama.ui.devtools.launchFlavor" name="Flavor (GUI, HEADLESS, TESTS)" optional="true"/>
          <commandParameter id="gama.ui.devtools.launchMode" name="Mode (run, debug, configure)" optional="true"/>
       </command>
+      <command id="gama.ui.devtools.cleanNextRun" categoryId="gama.ui.devtools.category"
+            name="Clean next run..." description="Launch GAMA with a fresh workspace to clear stale preferences"/>
       <command id="gama.ui.devtools.cleanAndRebuild" categoryId="gama.ui.devtools.category"
             name="Clean GAMA plugins"
             description="Resets the annotation processor of the GAMA plugins, deletes the generated gaml folders and rebuilds everything">
@@ -69,6 +71,7 @@
    <extension point="org.eclipse.ui.handlers">
       <handler commandId="gama.ui.devtools.gettingStarted" class="gama.ui.devtools.handlers.GettingStartedHandler"/>
       <handler commandId="gama.ui.devtools.launchGama" class="gama.ui.devtools.handlers.LaunchGamaHandler"/>
+      <handler commandId="gama.ui.devtools.cleanNextRun" class="gama.ui.devtools.handlers.CleanNextRunHandler"/>
       <handler commandId="gama.ui.devtools.buildLocalRelease" class="gama.ui.devtools.handlers.BuildLocalReleaseHandler"/>
       <handler commandId="gama.ui.devtools.configureGamaBuild" class="gama.ui.devtools.handlers.ConfigureGamaBuildHandler"/>
       <handler commandId="gama.ui.devtools.addToGamaBuild" class="gama.ui.devtools.handlers.AddToGamaBuildHandler">
@@ -174,6 +177,8 @@
                   <parameter name="gama.ui.devtools.launchFlavor" value="TESTS"/>
                   <parameter name="gama.ui.devtools.launchMode" value="run"/>
                </command>
+               <separator name="clean" visible="true"/>
+               <command commandId="gama.ui.devtools.cleanNextRun" label="Clean next run..." style="push"/>
                <separator name="debug" visible="true"/>
                <command commandId="gama.ui.devtools.launchGama" label="Debug UI" style="push">
                   <parameter name="gama.ui.devtools.launchFlavor" value="GUI"/>

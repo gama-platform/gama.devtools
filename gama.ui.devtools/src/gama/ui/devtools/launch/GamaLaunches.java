@@ -23,7 +23,9 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.debug.core.DebugPlugin;
+import org.osgi.service.prefs.Preferences;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.jdt.launching.IJavaLaunchConfigurationConstants;
@@ -288,9 +290,30 @@ public final class GamaLaunches {
 			startups.add(startupEntry(startup, model.getPluginBase().getVersion()));
 		}
 		copy.setAttribute(IPDELauncherConstants.ADDITIONAL_PLUGINS, startups);
-		String runtime = "${workspace_loc}/../gama-runtime-" + flavor.name().toLowerCase(java.util.Locale.ROOT);
+		
+		// Check if we should use a clean workspace (to clear stale preferences)
+		String runtime;
+		boolean cleanLaunch = false;
+		try {
+			Preferences cleanPrefs = InstanceScope.INSTANCE.getNode(GamaDevToolsActivator.PLUGIN_ID);
+			cleanLaunch = cleanPrefs.getBoolean("cleanNextRun", false);
+			if (cleanLaunch) {
+				// Use a unique temporary workspace with timestamp to ensure freshness
+				long timestamp = System.currentTimeMillis();
+				runtime = "${workspace_loc}/../gama-clean-" + timestamp;
+				// Clear the flag after reading it
+				cleanPrefs.putBoolean("cleanNextRun", false);
+				cleanPrefs.flush();
+			} else {
+				runtime = "${workspace_loc}/../gama-runtime-" + flavor.name().toLowerCase(java.util.Locale.ROOT);
+			}
+		} catch (Exception e) {
+			// If there's an error reading preferences, fall back to normal runtime
+			runtime = "${workspace_loc}/../gama-runtime-" + flavor.name().toLowerCase(java.util.Locale.ROOT);
+		}
+		
 		copy.setAttribute(IPDELauncherConstants.LOCATION, runtime);
-		copy.setAttribute(IPDELauncherConstants.DOCLEAR, false);
+		copy.setAttribute(IPDELauncherConstants.DOCLEAR, cleanLaunch);
 		copy.setAttribute(IPDELauncherConstants.ASKCLEAR, false);
 		copy.setAttribute(IPDELauncherConstants.CONFIG_USE_DEFAULT_AREA, true);
 		copy.setAttribute(IPDELauncherConstants.CONFIG_GENERATE_DEFAULT, true);
