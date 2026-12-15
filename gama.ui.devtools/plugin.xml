@@ -159,7 +159,7 @@
       </menuContribution>
       <menuContribution locationURI="menu:gama.ui.devtools.menu?after=additions">
          <!-- Install GAMA -->
-         <menu id="gama.ui.devtools.menu.install" label="Install GAMA">
+         <menu id="gama.ui.devtools.menu.install" label="Install...">
             <command commandId="gama.ui.devtools.gettingStarted" style="push"/>
             <separator name="install-sep" visible="true"/>
             <command commandId="gama.ui.devtools.install" label="Install core plugins..." style="push">
@@ -171,7 +171,7 @@
          </menu>
          <menu
                id="gama.ui.devtools.menu.check"
-               label="Check installation...">
+               label="Check...">
             <command
                   commandId="gama.ui.devtools.cleanAndRebuild"
                   label="Clean plugins..."
@@ -181,6 +181,9 @@
                      value="all">
                </parameter>
             </command>
+            <separator
+                  name="gama.ui.devtools.separator1">
+            </separator>
             <command
                   commandId="gama.ui.devtools.rebuildProcessorJar"
                   style="push">
@@ -197,6 +200,9 @@
                   commandId="gama.ui.devtools.generateTestStubs"
                   style="push">
             </command>
+            <separator
+                  name="gama.ui.devtools.separator2">
+            </separator>
             <menu
                   id="gama.ui.devtools.menu.report"
                   label="Report">
