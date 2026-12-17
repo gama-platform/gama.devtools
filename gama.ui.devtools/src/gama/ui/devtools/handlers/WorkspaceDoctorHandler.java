@@ -61,8 +61,11 @@ public final class WorkspaceDoctorHandler extends AbstractHandler {
 			actions.add("Close");
 
 			String report = report(configurationIssues, missingProjects, jdks);
+			boolean eclipseTooOld = configurationIssues.stream()
+					.anyMatch(issue -> issue.kind() == ConfigurationIssue.Kind.ECLIPSE_RELEASE_TOO_OLD);
 			MessageDialog dialog = new MessageDialog(window.getShell(), "GAMA Workspace Doctor", null, report,
-					configurationIssues.isEmpty() && missingProjects.isEmpty() && !jdks.isEmpty()
+					eclipseTooOld ? MessageDialog.ERROR
+							: configurationIssues.isEmpty() && missingProjects.isEmpty() && !jdks.isEmpty()
 							? MessageDialog.INFORMATION : MessageDialog.WARNING,
 					actions.toArray(String[]::new), actions.size() - 1);
 			int selection = dialog.open();

@@ -12,7 +12,8 @@ GAMA sources > Install core plugins...** to choose sources from GAMA, shared mod
 and Copilot, or **Install community plugins...** for community sources, organized by category.
 
 For GAMA development, use **Eclipse IDE for Java and DSL Developers 2026-03 or newer**, running on
-Java 21 or newer, with PDE installed. After installing these tools and restarting Eclipse, accept
+Java 21 or newer, with PDE installed. The checked-out GAMA branch declares the Eclipse release it
+requires in `gama.parent/pom.xml`. After installing these tools and restarting Eclipse, accept
 the setup prompt in a workspace without `gama.core`, or choose **GAMA > Get started...**. The wizard
 helps register a separate **full JDK 25**; Eclipse's own Java runtime need not change.
 

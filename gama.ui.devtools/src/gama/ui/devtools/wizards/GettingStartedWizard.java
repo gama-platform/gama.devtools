@@ -324,8 +324,11 @@ public class GettingStartedWizard extends Wizard {
 
 		EnvironmentPage() {
 			super("environment", "Check Eclipse",
-					"GAMA is developed with Eclipse IDE for Java and DSL Developers " + DevelopmentEnvironment.RELEASE
-							+ " or newer, with JDT, PDE and Xtext.");
+					"Use Eclipse IDE for Java and DSL Developers " + DevelopmentEnvironment.MINIMUM_RELEASE
+							+ " or newer, with JDT, PDE and Xtext. "
+							+ DevelopmentEnvironment.runningRelease().map(release -> "You are running Eclipse " + release + ". ")
+									.orElse("")
+							+ "The GAMA branch may require a newer release.");
 		}
 
 		@Override
@@ -492,6 +495,7 @@ public class GettingStartedWizard extends Wizard {
 		@Override
 		List<Check> checks() {
 			List<Check> list = new ArrayList<>();
+			DevelopmentEnvironment.workspaceReleaseCheck().ifPresent(list::add);
 			try {
 				Set<String> missing = GamaLaunches.missingProjects(Flavor.GUI);
 				list.add(missing.isEmpty()

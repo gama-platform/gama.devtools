@@ -4,9 +4,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
-import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
@@ -17,6 +18,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CancellationException;
@@ -30,17 +32,27 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.ui.statushandlers.StatusManager;
 
 import gama.ui.devtools.GamaDevToolsActivator;
+import gama.ui.devtools.install.DevelopmentEnvironment;
+import gama.ui.devtools.install.DevelopmentEnvironment.Level;
 
 /** Builds only a private snapshot, publishing a complete runnable folder without overwriting existing releases. */
 public final class LocalReleaseBuilder {
 
 	private static final Set<String> GENERATED = Set.of(".git", ".metadata", "target", "bin");
+	private static final Set<String> OS_METADATA_FILES = Set.of(".ds_store", "thumbs.db", "desktop.ini");
+	private static final Set<String> OS_METADATA_DIRECTORIES = Set.of(".spotlight-v100", ".trashes", ".fseventsd");
 
 	private LocalReleaseBuilder() {}
 
 	public static Path build(LocalReleasePlan plan, Path state, Path log, BooleanSupplier canceled,
 			Consumer<String> progress, Consumer<String> output) throws Exception {
 		plan.validate();
+		var eclipse = DevelopmentEnvironment.branchReleaseCheck(plan.source().resolve("gama.parent/pom.xml"));
+		if (eclipse.isPresent()) {
+			var check = eclipse.get();
+			if (check.level() == Level.ERROR) throw new IOException(check.detail());
+			progress.accept("Warning: " + check.detail() + " Maven will use the branch's Eclipse repository.");
+		}
 		Files.createDirectories(state);
 		Path work = Files.createTempDirectory(state, "release-build-");
 		Throwable failure = null;
@@ -232,21 +244,61 @@ public final class LocalReleaseBuilder {
 				new SimpleFileVisitor<>() {
 					@Override public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) throws IOException {
 						checkCanceled(canceled);
-						if (sourcesOnly && !directory.equals(realSource) && GENERATED.contains(directory.getFileName().toString())) {
+						if (directory.equals(realSource)) {
+							Files.createDirectories(target);
+							return FileVisitResult.CONTINUE;
+						}
+						String name = directory.getFileName().toString();
+						if (isOsMetadataDirectory(name) || sourcesOnly && GENERATED.contains(name)) {
 							return FileVisitResult.SKIP_SUBTREE;
 						}
-						Files.createDirectories(target.resolve(realSource.relativize(directory)));
+						Path destination = target.resolve(realSource.relativize(directory));
+						try {
+							Files.createDirectory(destination);
+						} catch (FileAlreadyExistsException e) {
+							throw copyCollision(directory, destination, e);
+						}
 						return FileVisitResult.CONTINUE;
 					}
 
 					@Override public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
 						checkCanceled(canceled);
-						if (sourcesOnly && GENERATED.contains(file.getFileName().toString())) return FileVisitResult.CONTINUE;
+						String name = file.getFileName().toString();
+						if (isOsMetadataFile(name) || sourcesOnly && GENERATED.contains(name)) return FileVisitResult.CONTINUE;
 						// Dereference links so the snapshot and bundled JDK never depend on the original installation.
-						Files.copy(file, target.resolve(realSource.relativize(file)), StandardCopyOption.COPY_ATTRIBUTES);
+						Path destination = target.resolve(realSource.relativize(file));
+						try {
+							Files.copy(file, destination, StandardCopyOption.COPY_ATTRIBUTES);
+						} catch (FileAlreadyExistsException e) {
+							throw copyCollision(file, destination, e);
+						}
 						return FileVisitResult.CONTINUE;
 					}
+
+					@Override public FileVisitResult visitFileFailed(Path file, IOException error) throws IOException {
+						checkCanceled(canceled);
+						if (!file.equals(realSource)) {
+							String name = file.getFileName().toString();
+							if (isOsMetadataFile(name) || isOsMetadataDirectory(name)) {
+								return FileVisitResult.CONTINUE;
+							}
+						}
+						throw error;
+					}
 				});
+	}
+
+	static boolean isOsMetadataFile(String name) {
+		return name.startsWith("._") || OS_METADATA_FILES.contains(name.toLowerCase(Locale.ROOT));
+	}
+
+	static boolean isOsMetadataDirectory(String name) {
+		return OS_METADATA_DIRECTORIES.contains(name.toLowerCase(Locale.ROOT));
+	}
+
+	private static IOException copyCollision(Path source, Path destination, FileAlreadyExistsException cause) {
+		return new IOException("Cannot copy " + source + ": destination already exists at " + destination
+				+ ". Check for conflicting names in the release inputs.", cause);
 	}
 
 	static void deleteTree(Path directory) throws IOException {

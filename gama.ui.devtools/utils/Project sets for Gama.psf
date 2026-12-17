@@ -69,6 +69,7 @@
 <project reference="1.0,https://github.com/gama-platform/gama.shared.models.git,main,gama.ui.shared.models"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.ui.viewers"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gama.workspace"/>
+<project reference="1.0,https://github.com/gama-platform/gama.git,main,gaml.bytecode.compiler"/>
 <project reference="1.0,https://github.com/gama-platform/gama.git,main,gaml.compiler"/>
 <project reference="1.0,https://github.com/project-SIMPLE/simple.toolchain.git,2026-03,GAMA Plugin/gaml.extension.unity"/>
 <project reference="1.0,https://github.com/project-SIMPLE/simple.toolchain.git,2026-03,GAMA Plugin/gaml.feature.unity"/>
@@ -87,6 +88,7 @@
 <item elementID="=gama.dev" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.core" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.server" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
+<item elementID="=gaml.bytecode.compiler" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gaml.compiler" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.workspace" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>
 <item elementID="=gama.api" factoryID="org.eclipse.jdt.ui.PersistableJavaElementFactory"/>

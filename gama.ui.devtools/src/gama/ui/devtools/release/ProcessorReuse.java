@@ -18,7 +18,7 @@ import gama.ui.devtools.GamaDevToolsActivator;
 public final class ProcessorReuse {
 
 	private static final List<String> MODULES = List.of("gama.annotations", "gama.processor");
-	private static final Set<String> EXCLUDED = Set.of(".git", "bin", "target", "gama.processor.jar", ".DS_Store");
+	private static final Set<String> EXCLUDED = Set.of(".git", "bin", "target", "gama.processor.jar");
 
 	private ProcessorReuse() {}
 
@@ -30,9 +30,15 @@ public final class ProcessorReuse {
 				for (Path file : paths.filter(Files::isRegularFile).sorted().toList()) {
 					LocalReleaseBuilder.checkCanceled(canceled);
 					Path relative = root.relativize(file);
+					if (LocalReleaseBuilder.isOsMetadataFile(relative.getFileName().toString())) continue;
 					boolean excluded = false;
-					for (Path part : relative) {
-						if (EXCLUDED.contains(part.toString())) excluded = true;
+					for (int i = 0; i < relative.getNameCount(); i++) {
+						String part = relative.getName(i).toString();
+						if (EXCLUDED.contains(part) || i < relative.getNameCount() - 1
+								&& LocalReleaseBuilder.isOsMetadataDirectory(part)) {
+							excluded = true;
+							break;
+						}
 					}
 					if (excluded) continue;
 					digest.update((module + "/" + relative.toString().replace('\\', '/') + "\0")

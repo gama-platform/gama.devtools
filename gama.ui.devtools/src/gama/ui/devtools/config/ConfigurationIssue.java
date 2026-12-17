@@ -58,6 +58,10 @@ public record ConfigurationIssue(IProject project, Kind kind, String message) {
 		PROCESSOR_MISSING(false, IMarker.SEVERITY_ERROR),
 		/** The processor jar is older than the sources of the processor or of the annotations. */
 		PROCESSOR_STALE(false, IMarker.SEVERITY_WARNING),
+		/** The running Eclipse is older than the GAMA branch requires. */
+		ECLIPSE_RELEASE_TOO_OLD(false, IMarker.SEVERITY_ERROR),
+		/** The running Eclipse is newer than the GAMA branch targets. */
+		ECLIPSE_RELEASE_NEWER(false, IMarker.SEVERITY_WARNING),
 		/** The generated GamlAdditions class is missing. */
 		ADDITIONS_MISSING(false, IMarker.SEVERITY_WARNING);
 

@@ -20,8 +20,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.eclipse.core.runtime.CoreException;
@@ -39,6 +41,8 @@ import org.eclipse.pde.core.plugin.PluginRegistry;
 import org.osgi.framework.Version;
 
 import gama.ui.devtools.launch.GamaLaunches;
+import gama.ui.devtools.util.GamaBuildIntegration;
+import gama.ui.devtools.util.GamaProjects;
 import gama.ui.devtools.util.ResourceUtils;
 
 /** Checks the Eclipse installation used to develop GAMA, and detects and registers JDK 25 installations. */
@@ -56,46 +60,49 @@ public final class DevelopmentEnvironment {
 		}
 	}
 
-	public static final String RELEASE = "2026-03";
 	public static final Version MINIMUM_PLATFORM = new Version(4, 39, 0);
-	public static final String RELEASE_SITE = "https://download.eclipse.org/releases/" + RELEASE + "/";
-	public static final String ECLIPSE_DOWNLOAD = "https://www.eclipse.org/downloads/packages/release/" + RELEASE
-			+ "/r/eclipse-ide-java-and-dsl-developers";
+	public static final String MINIMUM_RELEASE = releaseName(MINIMUM_PLATFORM);
 	public static final String JDK_DOWNLOAD = "https://adoptium.net/temurin/releases/?version=25";
 	/** Opens Help > Install New Software... */
 	public static final String INSTALL_SOFTWARE = "p2:install";
 	public static final List<String> EXECUTION_ENVIRONMENTS = List.of("JavaSE-25", "JavaSE-21");
 	private static final String STANDARD_VM_TYPE = "org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType";
 	private static final long MINIMUM_HEAP = 1900L * 1024 * 1024;
+	private static final String RELEASE_SITE = "https://download.eclipse.org/releases/";
+	private static final Pattern RELEASE_REPOSITORY =
+			Pattern.compile(Pattern.quote(RELEASE_SITE) + "(\\d{4}-(?:03|06|09|12))/?");
 
 	private DevelopmentEnvironment() {}
 
-	/** Requirements of the running Eclipse itself, available before any GAMA source is installed. */
+	/** Checks Eclipse itself and, when available, the release required by the workspace's GAMA branch. */
 	public static List<Check> eclipseChecks() {
 		List<Check> checks = new ArrayList<>();
 		Version platform = platformVersion();
-		String download = "<a href=\"" + ECLIPSE_DOWNLOAD + "\">Download Eclipse IDE for Java and DSL Developers "
-				+ RELEASE + "</a>";
+		String release = platform == null ? MINIMUM_RELEASE
+				: Optional.ofNullable(releaseName(platform)).orElse(MINIMUM_RELEASE);
+		String download = eclipseDownload(platform != null && platform.compareTo(MINIMUM_PLATFORM) < 0
+				? MINIMUM_RELEASE : release);
 		if (platform == null) {
 			checks.add(new Check("Eclipse version", Level.WARNING,
-					"Cannot determine the Eclipse platform version. GAMA requires Eclipse " + RELEASE + " or newer. "
+					"Cannot determine the Eclipse platform version. GAMA requires Eclipse " + MINIMUM_RELEASE + " or newer. "
 							+ download + "."));
 		} else if (platform.compareTo(MINIMUM_PLATFORM) < 0) {
-			checks.add(new Check("Eclipse version", Level.ERROR, "This is Eclipse " + releaseName(platform) + " ("
-					+ platform.getMajor() + "." + platform.getMinor() + "). GAMA requires " + RELEASE
+			checks.add(new Check("Eclipse version", Level.ERROR, "This is Eclipse " + platformLabel(platform)
+					+ ". GAMA requires " + MINIMUM_RELEASE
 					+ " or newer. " + download + ", then install these tools in it."));
 		} else {
-			checks.add(new Check("Eclipse version", Level.OK,
-					"Eclipse " + releaseName(platform) + " (" + platform.getMajor() + "." + platform.getMinor() + ")."));
+			checks.add(new Check("Eclipse version", Level.OK, "Eclipse " + platformLabel(platform) + "."));
 		}
+		workspaceReleaseCheck().ifPresent(checks::add);
 
 		int java = Runtime.version().feature();
 		checks.add(java >= 21 ? new Check("Java running Eclipse", Level.OK, "Java " + Runtime.version() + ".")
 				: new Check("Java running Eclipse", Level.ERROR, "Eclipse runs on Java " + java
 						+ "; Java 21 or newer is required. " + download + " (it bundles a suitable Java runtime)."));
 
+		String site = RELEASE_SITE + release + "/";
 		String install = "Use <a href=\"" + INSTALL_SOFTWARE + "\">Help > Install New Software...</a> with "
-				+ "<a href=\"" + RELEASE_SITE + "\">" + RELEASE_SITE + "</a>";
+				+ "<a href=\"" + site + "\">" + site + "</a>";
 		checks.add(component("Java development tools (JDT)", List.of("org.eclipse.jdt.core", "org.eclipse.jdt.ui"),
 				install + " and install \"Eclipse Java Development Tools\", or " + download + "."));
 		checks.add(component("Plug-in Development Environment (PDE)",
@@ -112,6 +119,58 @@ public final class DevelopmentEnvironment {
 						+ " MB; building GAMA needs at least 2 GB. Set -Xmx2048m (or more) after -vmargs in "
 						+ "eclipse.ini, then restart Eclipse."));
 		return checks;
+	}
+
+	public static Optional<String> runningRelease() {
+		return Optional.ofNullable(platformVersion()).map(DevelopmentEnvironment::releaseName);
+	}
+
+	public static Optional<Check> workspaceReleaseCheck() {
+		var parent = GamaProjects.root().getProject(GamaProjects.PARENT_PROJECT);
+		var location = parent.getLocation();
+		return parent.exists() && location != null ? branchReleaseCheck(location.toFile().toPath().resolve("pom.xml"))
+				: Optional.empty();
+	}
+
+	/** Returns a warning or error only when both releases are known and differ. */
+	public static Optional<Check> branchReleaseCheck(final Path pom) {
+		return runningRelease().flatMap(running -> branchRelease(pom).flatMap(required -> {
+			int comparison = running.compareTo(required);
+			if (comparison == 0) return Optional.empty();
+			boolean older = comparison < 0;
+			String message = "This GAMA branch " + (older ? "requires" : "targets") + " Eclipse " + required
+					+ "; you are running " + running + ".";
+			return Optional.of(new Check("GAMA branch Eclipse release", older ? Level.ERROR : Level.WARNING, message));
+		}));
+	}
+
+	private static Optional<String> branchRelease(final Path pom) {
+		if (!Files.isRegularFile(pom)) return Optional.empty();
+		try {
+			var project = GamaBuildIntegration.read(pom, "Cannot read the GAMA branch's Eclipse release from " + pom)
+					.getDocumentElement();
+			Set<String> releases = new LinkedHashSet<>();
+			var urls = project.getElementsByTagName("url");
+			for (int i = 0; i < urls.getLength(); i++) {
+				var url = urls.item(i);
+				var repository = url.getParentNode();
+				var repositories = repository.getParentNode();
+				if (!"repository".equals(repository.getNodeName()) || !"repositories".equals(repositories.getNodeName())
+						|| repositories.getParentNode() != project) continue;
+				var match = RELEASE_REPOSITORY.matcher(url.getTextContent().strip());
+				if (match.matches()) releases.add(match.group(1));
+			}
+			return releases.size() == 1 ? Optional.of(releases.iterator().next()) : Optional.empty();
+		} catch (CoreException e) {
+			ResourceUtils.log(e);
+			return Optional.empty();
+		}
+	}
+
+	private static String eclipseDownload(final String release) {
+		return "<a href=\"https://www.eclipse.org/downloads/packages/release/" + release
+				+ "/r/eclipse-ide-java-and-dsl-developers\">Download Eclipse IDE for Java and DSL Developers "
+				+ release + "</a>";
 	}
 
 	/** Requirements on the Java installations registered in Eclipse. */
@@ -134,7 +193,7 @@ public final class DevelopmentEnvironment {
 			IVMInstall vm = environment == null ? null : environment.getDefaultVM();
 			if (environment == null) {
 				checks.add(new Check(id, Level.ERROR, "This Eclipse does not know the " + id
-						+ " execution environment. Use Eclipse " + RELEASE + " or newer."));
+						+ " execution environment. Use Eclipse " + MINIMUM_RELEASE + " or newer."));
 			} else if (vm != null && jdks.contains(vm)) {
 				checks.add(new Check(id, Level.OK, "Uses " + vm.getName() + "."));
 			} else {
@@ -252,9 +311,16 @@ public final class DevelopmentEnvironment {
 	}
 
 	static String releaseName(final Version platform) {
-		if (platform.getMajor() != 4 || platform.getMinor() < 31) return platform.toString();
+		if (platform.getMajor() != 4 || platform.getMinor() < 31) return null;
+		// Eclipse 4.31 was 2024-03; minor versions advance once per quarter.
 		int index = platform.getMinor() - 31;
 		return 2024 + index / 4 + "-" + List.of("03", "06", "09", "12").get(index % 4);
+	}
+
+	private static String platformLabel(final Version platform) {
+		String version = platform.getMajor() + "." + platform.getMinor();
+		String release = releaseName(platform);
+		return release == null ? version : release + " (" + version + ")";
 	}
 
 	private static Version platformVersion() {

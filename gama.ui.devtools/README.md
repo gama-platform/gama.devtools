@@ -5,8 +5,9 @@ An Eclipse plugin for the developers of GAMA. It adds a **GAMA** menu to the men
 ## Installation
 
 Install it in the Eclipse IDE used to develop GAMA, not in GAMA itself. For GAMA development, use
-**Eclipse IDE for Java and DSL Developers 2026-03 or newer**, with JDT, PDE and Xtext/MWE2. This
-Eclipse must run on Java 21 or newer; its bundled JustJ runtime is suitable. A separate **full JDK 25**
+**Eclipse IDE for Java and DSL Developers 2026-03 or newer**, with JDT, PDE and Xtext/MWE2. The GAMA
+branch declares its required release in `gama.parent/pom.xml`. Eclipse must run on Java 21 or newer;
+its bundled JustJ runtime is suitable. A separate **full JDK 25**
 is needed for compiling and running GAMA; the guided setup below helps register it.
 
 1. In Eclipse, choose *Help > Install New Software...*
@@ -227,8 +228,10 @@ JDT APT discard those classloaders at the next build's `PRE_BUILD` event, before
 through five pages. Install the developer tools first as described above. Every page can be revisited,
 and each check explains how to fix a problem, with links.
 
-1. **Eclipse**: the Eclipse version (2026-03 or newer), the Java running Eclipse (21 or newer), JDT, PDE,
-   Xtext/MWE2 and the maximum heap. Missing components link to *Install New Software...*; **Check again**
+1. **Eclipse**: the running Eclipse version (2026-03 or newer), the checked-out branch's Eclipse requirement
+   when known, the Java running Eclipse (21 or newer), JDT, PDE, Xtext/MWE2 and the maximum heap. An older
+   Eclipse is reported as an error; a newer release than the branch targets only produces a warning.
+   Missing components link to *Install New Software...* for the running release; **Check again**
    repeats the checks. Install or update missing software yourself and restart Eclipse when required,
    then reopen the wizard. It does not install Eclipse components or change `eclipse.ini` automatically.
 2. **JDK 25**: lists the registered JDK 25 installations and those found in the usual locations
@@ -266,7 +269,8 @@ The preference below turns it back on; **GAMA > Get started...** remains availab
 
 The same setup can be performed without the guided wizard:
 
-1. Install Eclipse IDE for Java and DSL Developers 2026-03 or newer and PDE. Check that JDT and
+1. Install Eclipse IDE for Java and DSL Developers 2026-03 or newer, matching the GAMA branch's
+   required release when possible, and PDE. Check that JDT and
    Xtext/MWE2 are available, Eclipse runs on Java 21 or newer, and `eclipse.ini` sets at least
    `-Xmx2048m` after `-vmargs`. Install these developer tools and restart Eclipse.
 2. Install a full JDK 25. Add it under *Preferences > Java > Installed JREs*, select it as the default,
@@ -290,6 +294,8 @@ For detailed source/build and contribution instructions, see
 
 Choose **GAMA > Run GAMA > Build local release...**. The source checkout is determined automatically
 from the workspace's `gama.parent` project, which must be imported; there is no source selector.
+If Eclipse is older than the branch requires, the build stops before Maven starts. A newer Eclipse
+only triggers a warning; Maven uses the Eclipse repository declared by the branch's POM.
 The native destination chooser opens directly, with the release explanation as its prompt.
 Choose an existing destination directory **outside** that checkout; canceling does not start a build.
 Features explicitly included in the saved `gama.product/gama.product` are preserved.
@@ -314,7 +320,8 @@ access is required for the initial download and any uncached Maven/p2 dependenci
 The background job snapshots the checkout sources into plugin state (excluding `.git`, `.metadata`, `target`
 and `bin`), then stages any Maven reactor modules registered in `gama.parent/pom.xml` but located outside
 the checkout into that private snapshot. Those external modules are built from the staged copies, not from
-their original workspace locations. It then installs `gama.annotations`, `gama.processor`, and finally
+their original workspace locations. OS metadata such as `.DS_Store` and `Thumbs.db` is omitted from source,
+product and bundled JDK copies. The job then installs `gama.annotations`, `gama.processor`, and finally
 `gama.parent`, following GAMA's build order. Only Maven modules in the parent reactor and bundles in features
 reachable from the GUI product are included. Use **Add to GAMA build...** on a workspace plugin to add those
 Maven, feature and product links. The snapshot's target environments and product packaging tasks are restricted to

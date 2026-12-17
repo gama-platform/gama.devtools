@@ -41,6 +41,8 @@ import org.eclipse.jdt.core.IJavaProject;
 import org.eclipse.jdt.core.JavaCore;
 
 import gama.ui.devtools.config.ConfigurationIssue.Kind;
+import gama.ui.devtools.install.DevelopmentEnvironment;
+import gama.ui.devtools.install.DevelopmentEnvironment.Level;
 import gama.ui.devtools.templates.CodeTemplates;
 import gama.ui.devtools.util.BuildPropertiesText;
 import gama.ui.devtools.util.GamaProjects;
@@ -68,11 +70,14 @@ public final class PluginConfigurationChecker {
 	// ------------------------------------------------------------------------------------------------------------
 
 	/**
-	 * Checks the given projects, as well as the global configuration (processor, unique shortcuts).
+	 * Checks the given projects, as well as the global configuration (Eclipse release, processor, unique shortcuts).
 	 */
 	public static List<ConfigurationIssue> check(final Collection<IProject> projects, final IProgressMonitor monitor) {
 		SubMonitor sub = SubMonitor.convert(monitor, "Checking GAMA plugins", projects.size() + 1);
 		List<ConfigurationIssue> issues = new ArrayList<>();
+		DevelopmentEnvironment.workspaceReleaseCheck().ifPresent(check ->
+				issues.add(new ConfigurationIssue(GamaProjects.root().getProject(GamaProjects.PARENT_PROJECT),
+						check.level() == Level.ERROR ? ECLIPSE_RELEASE_TOO_OLD : ECLIPSE_RELEASE_NEWER, check.detail())));
 		checkProcessor(issues);
 		checkShortcuts(projects, issues);
 		sub.worked(1);
@@ -356,7 +361,7 @@ public final class PluginConfigurationChecker {
 	 * Replaces the configuration markers of the given projects by markers describing the issues.
 	 *
 	 * @param global
-	 *            whether the markers of the processor project (global issues) are refreshed too
+	 *            whether global markers are refreshed too
 	 */
 	public static void updateMarkers(final Collection<IProject> projects, final boolean global,
 			final Collection<ConfigurationIssue> issues) throws CoreException {
@@ -368,7 +373,10 @@ public final class PluginConfigurationChecker {
 		if (global) { root.deleteMarkers(MARKER, false, IResource.DEPTH_ZERO); }
 		for (ConfigurationIssue i : issues) {
 			IResource resource = i.project();
-			if (!i.project().isOpen() || !all.contains(i.project())) {
+			if (i.kind() == ECLIPSE_RELEASE_TOO_OLD || i.kind() == ECLIPSE_RELEASE_NEWER) {
+				if (!global) continue;
+				resource = root;
+			} else if (!i.project().isOpen() || !all.contains(i.project())) {
 				if (global && i.kind() == PROCESSOR_MISSING) {
 					resource = root;
 				} else {
