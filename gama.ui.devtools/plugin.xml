@@ -171,7 +171,11 @@
          </menu>
          <menu
                id="gama.ui.devtools.menu.check"
-               label="Check...">
+               label="Maintain...">
+            <command
+                  commandId="gama.ui.devtools.workspaceDoctor"
+                  style="push">
+            </command>
             <command
                   commandId="gama.ui.devtools.cleanAndRebuild"
                   label="Clean plugins..."
@@ -182,7 +186,8 @@
                </parameter>
             </command>
             <separator
-                  name="gama.ui.devtools.separator1">
+                  name="gama.ui.devtools.separator22"
+                  visible="true">
             </separator>
             <command
                   commandId="gama.ui.devtools.rebuildProcessorJar"
@@ -192,6 +197,10 @@
                   commandId="gama.ui.devtools.regenerateGrammar"
                   style="push">
             </command>
+            <separator
+                  name="gama.ui.devtools.separator33"
+                  visible="true">
+            </separator>
             <command
                   commandId="gama.ui.devtools.updateJavaHeaders"
                   style="push">
@@ -215,10 +224,6 @@
                      style="push">
                </command>
             </menu>
-            <command
-                  commandId="gama.ui.devtools.workspaceDoctor"
-                  style="push">
-            </command>
          </menu>
          <separator name="install-menu-sep" visible="true"/>
          
