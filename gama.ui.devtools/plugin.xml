@@ -27,6 +27,9 @@
       </command>
       <command id="gama.ui.devtools.cleanNextRun" categoryId="gama.ui.devtools.category"
             name="Clean next run..." description="Launch GAMA with a fresh workspace to clear stale preferences"/>
+      <command id="gama.ui.devtools.jfrRecording" categoryId="gama.ui.devtools.category"
+            name="JFR Recording..."
+            description="Installs or removes a -XX:StartFlightRecording argument in a GAMA launch configuration"/>
       <command id="gama.ui.devtools.cleanAndRebuild" categoryId="gama.ui.devtools.category"
             name="Clean GAMA plugins"
             description="Resets the annotation processor of the GAMA plugins, deletes the generated gaml folders and rebuilds everything">
@@ -72,6 +75,7 @@
       <handler commandId="gama.ui.devtools.gettingStarted" class="gama.ui.devtools.handlers.GettingStartedHandler"/>
       <handler commandId="gama.ui.devtools.launchGama" class="gama.ui.devtools.handlers.LaunchGamaHandler"/>
       <handler commandId="gama.ui.devtools.cleanNextRun" class="gama.ui.devtools.handlers.CleanNextRunHandler"/>
+      <handler commandId="gama.ui.devtools.jfrRecording" class="gama.ui.devtools.handlers.JfrRecordingHandler"/>
       <handler commandId="gama.ui.devtools.buildLocalRelease" class="gama.ui.devtools.handlers.BuildLocalReleaseHandler"/>
       <handler commandId="gama.ui.devtools.configureGamaBuild" class="gama.ui.devtools.handlers.ConfigureGamaBuildHandler"/>
       <handler commandId="gama.ui.devtools.addToGamaBuild" class="gama.ui.devtools.handlers.AddToGamaBuildHandler">
@@ -255,6 +259,8 @@
                <parameter name="gama.ui.devtools.launchFlavor" value="HEADLESS"/>
                <parameter name="gama.ui.devtools.launchMode" value="debug"/>
             </command>
+            <separator name="jfr-sep" visible="true"/>
+            <command commandId="gama.ui.devtools.jfrRecording" label="JFR Recording..." style="push"/>
          </menu>
          
          <!-- Release GAMA -->

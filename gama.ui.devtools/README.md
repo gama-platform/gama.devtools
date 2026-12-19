@@ -126,7 +126,8 @@ scheduled after the workbench closes.
 
 The **GAMA** menu contains, without headings or icons: **Get started...** and a separator; the **Run GAMA** submenu
 (Configure..., followed by a separator, Run UI / Run headless / Run tests, a separator,
-Debug UI / Debug headless, then a separator, Configure GAMA build... and Build local release...);
+Debug UI / Debug headless, a separator, JFR Recording..., then a separator,
+Configure GAMA build... and Build local release...);
 **Clean GAMA plugins**; **Repair GAMA plugins**; a separator; **Check workspace...** and
 **Search GAML keyword...** directly in the menu and the **Report** submenu
 (Native library dependencies / Missing annotations);
@@ -142,6 +143,7 @@ The **Create GAMA artefacts** submenu lists all six creation wizards. They are a
 | **Search GAML keyword...** (`Ctrl/Cmd+Shift+Alt+K`) | Finds the Java code behind a GAML keyword (see below). |
 | **Run GAMA > Run UI / Run headless / Run tests / Debug UI / Debug headless** | Refreshes the workspace recursively, then launches workspace GAMA through editable PDE Eclipse Application configurations. |
 | **Run GAMA > Configure...** | Associates each flavor with an existing configuration or generates a default; provides editing and confirmed restoration of defaults. |
+| **Run GAMA > JFR Recording...** | Installs or removes a `-XX:StartFlightRecording` argument in a GAMA launch configuration, without touching the other VM arguments. Offers popular presets (default recording, profiling, timed 60 s record, dump on exit) plus custom options, and shows the recording currently installed in the selected configuration. |
 | **Clean GAMA plugins** (`Cmd+B` on macOS, `Ctrl+B` on Windows/Linux) | Saves the editors, refreshes the whole workspace recursively from disk, rebuilds `gama.annotations` and `gama.processor` and exports `gama.processor/gama.processor.jar`, and automatically repairs the plugins configuration (see *Configuration checks*). Disables the annotation processor, deletes the `gaml/` folders, touches `.factorypath` to invalidate cached processor classloaders and re-enables the processor. Factory-path contents and other processor entries are preserved. These steps only affect the GAMA plugins. Then runs a clean build and a full build of the whole workspace, and checks that every `GamlAdditions.java` was regenerated. The configuration is checked again afterwards: remaining problems appear in the Problems view, with quick fixes (`Ctrl/Cmd+1`). A cancellable Eclipse progress dialog appears unless background operation is preferred; it closes when the job finishes. Problems are reported, but there is no success summary. |
 | **Automatic branch-change rebuild** | While Eclipse is open, checks the Git branch of repositories containing open GAMA plugins. After a branch switch settles, automatically refreshes, cleans and rebuilds the workspace using the same GAMA plugin reset as **Clean GAMA plugins**. The initial check does not trigger a build. |
 | **Clean...** (context menu) | The same, limited to the GAMA plugins in the selection: only they are reset, cleaned and rebuilt. The initial refresh still covers the whole workspace. |
