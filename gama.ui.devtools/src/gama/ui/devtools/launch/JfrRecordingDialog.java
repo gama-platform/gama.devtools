@@ -33,6 +33,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
+import gama.ui.devtools.GamaDevToolsActivator;
 import gama.ui.devtools.launch.GamaLaunches.Flavor;
 import gama.ui.devtools.util.ResourceUtils;
 
@@ -60,6 +61,7 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 
 	private Combo configuration;
 	private List<ILaunchConfiguration> configurations = List.of();
+	private Combo profile;
 	private Combo settings;
 	private Text duration;
 	private Text delay;
@@ -69,6 +71,22 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 	private Text argument;
 	private Label status;
 	private boolean applying;
+	private boolean firstRefresh = true;
+
+	/** Preference keys remembering the last dialog settings across openings. */
+	private static final String PREF_CONFIG = "jfr.config";
+	private static final String PREF_PROFILE = "jfr.profile";
+	private static final String PREF_SETTINGS = "jfr.settings";
+	private static final String PREF_DURATION = "jfr.duration";
+	private static final String PREF_DELAY = "jfr.delay";
+	private static final String PREF_MAXSIZE = "jfr.maxsize";
+	private static final String PREF_FILENAME = "jfr.filename";
+	private static final String PREF_DUMP_ON_EXIT = "jfr.dumpOnExit";
+
+	private org.osgi.service.prefs.Preferences prefs() {
+		return org.eclipse.core.runtime.preferences.InstanceScope.INSTANCE
+				.getNode(GamaDevToolsActivator.PLUGIN_ID);
+	}
 
 	public JfrRecordingDialog(final Shell shell) {
 		super(shell);
@@ -95,7 +113,7 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 		options.setLayout(new GridLayout(2, false));
 
 		new Label(options, SWT.NONE).setText("Profile:");
-		Combo profile = new Combo(options, SWT.READ_ONLY);
+		profile = new Combo(options, SWT.READ_ONLY);
 		profile.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		for (Profile p : PROFILES) { profile.add(p.label()); }
 		profile.select(0);
@@ -138,7 +156,7 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 		configuration.addListener(SWT.Selection, e -> refresh());
 		configuration.setEnabled(false);
 		refresh();
-		applyProfile(PROFILES[0]);
+		restore();
 		return area;
 	}
 
@@ -188,18 +206,71 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 	private void refresh() {
 		try {
 			configurations = GamaLaunches.configurations();
+			String previous = configuration.getSelectionIndex() >= 0
+					? configuration.getItem(configuration.getSelectionIndex()) : null;
 			configuration.removeAll();
 			int index = 0;
 			for (int i = 0; i < configurations.size(); i++) {
 				configuration.add(configurations.get(i).getName());
 				if (configurations.get(i).equals(GamaLaunches.mapped(Flavor.GUI))) { index = i; }
 			}
+			int remembered = firstRefresh ? rememberedConfiguration() : -1;
+			firstRefresh = false;
+			if (remembered >= 0) { index = remembered; }
 			if (configurations.isEmpty()) { configuration.add("No GAMA launch configuration"); }
-			else { configuration.select(index); }
+			else if (previous != null) {
+				int restored = configuration.indexOf(previous);
+				configuration.select(restored < 0 ? index : restored);
+			} else { configuration.select(index); }
 			configuration.setEnabled(!configurations.isEmpty());
 			refreshStatus();
 			setErrorMessage(null);
 		} catch (CoreException e) { error(e); }
+	}
+
+	/** The index of the configuration remembered at the last apply, or -1 when unknown or gone. */
+	private int rememberedConfiguration() {
+		String memento = prefs().get(PREF_CONFIG, "");
+		if (memento.isEmpty()) { return -1; }
+		try {
+			ILaunchConfiguration config =
+					DebugPlugin.getDefault().getLaunchManager().getLaunchConfiguration(memento);
+			if (!config.exists()) { return -1; }
+			for (int i = 0; i < configurations.size(); i++) {
+				if (configurations.get(i).equals(config)) { return i; }
+			}
+		} catch (CoreException e) { ResourceUtils.log(e); }
+		return -1;
+	}
+
+	/** Restores the option fields and profile from the last apply, or applies the default profile. */
+	private void restore() {
+		if (prefs().get(PREF_DURATION, null) == null) { applyProfile(PROFILES[0]); return; }
+		applying = true;
+		int stored = prefs().getInt(PREF_PROFILE, 0);
+		if (stored >= 0 && stored < PROFILES.length) { profile.select(stored); }
+		settings.select(Math.max(prefs().getInt(PREF_SETTINGS, 0), 0));
+		duration.setText(prefs().get(PREF_DURATION, ""));
+		delay.setText(prefs().get(PREF_DELAY, ""));
+		maxsize.setText(prefs().get(PREF_MAXSIZE, ""));
+		filename.setText(prefs().get(PREF_FILENAME, ""));
+		dumpOnExit.setSelection(prefs().getBoolean(PREF_DUMP_ON_EXIT, false));
+		applying = false;
+		updateArgument();
+	}
+
+	/** Remembers the current fields and configuration so the next opening restores them. */
+	private void persist() throws CoreException {
+		var preferences = prefs();
+		ILaunchConfiguration config = selected();
+		if (config != null) { preferences.put(PREF_CONFIG, config.getMemento()); }
+		preferences.putInt(PREF_PROFILE, profile.getSelectionIndex());
+		preferences.putInt(PREF_SETTINGS, settings.getSelectionIndex());
+		preferences.put(PREF_DURATION, duration.getText());
+		preferences.put(PREF_DELAY, delay.getText());
+		preferences.put(PREF_MAXSIZE, maxsize.getText());
+		preferences.put(PREF_FILENAME, filename.getText());
+		preferences.putBoolean(PREF_DUMP_ON_EXIT, dumpOnExit.getSelection());
 	}
 
 	private void refreshStatus() {
@@ -252,6 +323,7 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 			copy.setAttribute(IJavaLaunchConfigurationConstants.ATTR_VM_ARGUMENTS,
 					DebugPlugin.renderArguments(args.toArray(String[]::new), null));
 			copy.doSave();
+			persist();
 			if (install) {
 				MessageDialog.openInformation(getShell(), "JFR Recording",
 						"Installed " + recording + "\nin " + config.getName() + ".");
