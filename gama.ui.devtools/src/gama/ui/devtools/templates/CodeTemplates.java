@@ -327,9 +327,9 @@ public final class CodeTemplates {
 	public static String skill(final String pkg, final String className, final String skillName) {
 		return header(pkg, className) + """
 				import gama.annotations.action;
-				import gama.annotations.arg;
 				import gama.annotations.doc;
 				import gama.annotations.getter;
+				import gama.annotations.optional;
 				import gama.annotations.setter;
 				import gama.annotations.skill;
 				import gama.annotations.variable;
@@ -376,19 +376,15 @@ public final class CodeTemplates {
 					/** An action available to the agents: {@code do greet to: "someone";} */
 					@action (
 							name = "greet",
-							args = { @arg (
-									name = "to",
-									type = IType.STRING,
-									optional = true,
-									doc = @doc ("The name of the person to greet (default: 'world')")) },
 							doc = @doc (
 									value = "Greets someone and increments the number of greetings",
 									returns = "the greeting message"))
-					public String greet(final IScope scope) {
+					public String greet(final IScope scope,
+							@doc ("The name of the person to greet (default: 'world')") @optional final String to) {
 						IAgent agent = scope.getAgent();
-						String to = scope.hasArg("to") ? (String) scope.getArg("to", IType.STRING) : "world";
+						String target = to == null ? "world" : to;
 						setCounter(agent, getCounter(agent) + 1);
-						return "Hello " + to + " from " + agent.getName();
+						return "Hello " + target + " from " + agent.getName();
 					}
 
 				}
@@ -458,12 +454,10 @@ public final class CodeTemplates {
 			final String actionName) {
 		return header(pkg, className) + """
 				import gama.annotations.action;
-				import gama.annotations.arg;
 				import gama.annotations.doc;
 				import gama.annotations.skill;
 				import gama.annotations.support.IConcept;
 				import gama.api.exceptions.GamaRuntimeException;
-				import gama.api.gaml.types.IType;
 				import gama.api.kernel.skill.Skill;
 				import gama.api.runtime.scope.IScope;
 
@@ -479,16 +473,11 @@ public final class CodeTemplates {
 					/** {@code do %3$s value: 10;} */
 					@action (
 							name = "%3$s",
-							args = { @arg (
-									name = "value",
-									type = IType.FLOAT,
-									optional = false,
-									doc = @doc ("The value to process")) },
 							doc = @doc (
 									value = "Describe here what the action does",
 									returns = "the processed value"))
-					public Double %4$s(final IScope scope) throws GamaRuntimeException {
-						Double value = (Double) scope.getArg("value", IType.FLOAT);
+					public Double %4$s(final IScope scope,
+							@doc ("The value to process") final Double value) throws GamaRuntimeException {
 						if (value == null) throw GamaRuntimeException.error("'value' cannot be nil", scope);
 						return value;
 					}

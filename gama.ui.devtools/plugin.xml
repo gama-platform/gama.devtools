@@ -28,8 +28,8 @@
       <command id="gama.ui.devtools.cleanNextRun" categoryId="gama.ui.devtools.category"
             name="Clean next run..." description="Launch GAMA with a fresh workspace to clear stale preferences"/>
       <command id="gama.ui.devtools.jfrRecording" categoryId="gama.ui.devtools.category"
-            name="JFR Recording..."
-            description="Installs or removes a -XX:StartFlightRecording argument in a GAMA launch configuration"/>
+            name="Configure profiling..."
+            description="Installs or removes a -XX:StartFlightRecording argument in a GAMA launch configuration; the recording filename is chosen automatically"/>
       <command id="gama.ui.devtools.cleanAndRebuild" categoryId="gama.ui.devtools.category"
             name="Clean GAMA plugins"
             description="Resets the annotation processor of the GAMA plugins, deletes the generated gaml folders and rebuilds everything">
@@ -260,7 +260,15 @@
                <parameter name="gama.ui.devtools.launchMode" value="debug"/>
             </command>
             <separator name="jfr-sep" visible="true"/>
-            <command commandId="gama.ui.devtools.jfrRecording" label="JFR Recording..." style="push"/>
+            <command commandId="gama.ui.devtools.jfrRecording" label="Configure profiling..." style="push"/>
+            <command commandId="gama.ui.devtools.launchGama" label="Profile GUI" style="push">
+               <parameter name="gama.ui.devtools.launchFlavor" value="GUI"/>
+               <parameter name="gama.ui.devtools.launchMode" value="profile"/>
+            </command>
+            <command commandId="gama.ui.devtools.launchGama" label="Profile Headless" style="push">
+               <parameter name="gama.ui.devtools.launchFlavor" value="HEADLESS"/>
+               <parameter name="gama.ui.devtools.launchMode" value="profile"/>
+            </command>
          </menu>
          
          <!-- Release GAMA -->

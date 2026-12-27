@@ -33,7 +33,6 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
-import gama.ui.devtools.GamaDevToolsActivator;
 import gama.ui.devtools.launch.GamaLaunches.Flavor;
 import gama.ui.devtools.util.ResourceUtils;
 
@@ -45,17 +44,17 @@ import gama.ui.devtools.util.ResourceUtils;
 public final class JfrRecordingDialog extends TitleAreaDialog {
 
 	/** The JVM flag managed by this dialog. */
-	static final String FLAG = "-XX:StartFlightRecording";
+	static final String FLAG = JfrProfiling.FLAG;
 
 	/** A popular recording configuration, expressed with the dialog's option fields. */
 	private record Profile(String label, String settings, String duration, String delay, String maxsize,
-			String filename, boolean dumpOnExit) {}
+			boolean dumpOnExit) {}
 
 	private static final Profile[] PROFILES = {
-			new Profile("Default recording", "", "", "", "", "", false),
-			new Profile("Profiling", "profile", "", "", "", "", false),
-			new Profile("Record 60 seconds", "", "60s", "", "", "gama.jfr", true),
-			new Profile("Dump on exit", "", "", "", "", "gama.jfr", true) };
+			new Profile("Default recording", "", "", "", "", false),
+			new Profile("Profiling", "profile", "", "", "", false),
+			new Profile("Record 60 seconds", "", "60s", "", "", true),
+			new Profile("Dump on exit", "", "", "", "", true) };
 
 	private static final int REMOVE_ID = IDialogConstants.CLIENT_ID + 1;
 
@@ -66,7 +65,6 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 	private Text duration;
 	private Text delay;
 	private Text maxsize;
-	private Text filename;
 	private Button dumpOnExit;
 	private Text argument;
 	private Label status;
@@ -74,18 +72,16 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 	private boolean firstRefresh = true;
 
 	/** Preference keys remembering the last dialog settings across openings. */
-	private static final String PREF_CONFIG = "jfr.config";
-	private static final String PREF_PROFILE = "jfr.profile";
-	private static final String PREF_SETTINGS = "jfr.settings";
-	private static final String PREF_DURATION = "jfr.duration";
-	private static final String PREF_DELAY = "jfr.delay";
-	private static final String PREF_MAXSIZE = "jfr.maxsize";
-	private static final String PREF_FILENAME = "jfr.filename";
-	private static final String PREF_DUMP_ON_EXIT = "jfr.dumpOnExit";
+	private static final String PREF_CONFIG = JfrProfiling.PREF_CONFIG;
+	private static final String PREF_PROFILE = JfrProfiling.PREF_PROFILE;
+	private static final String PREF_SETTINGS = JfrProfiling.PREF_SETTINGS;
+	private static final String PREF_DURATION = JfrProfiling.PREF_DURATION;
+	private static final String PREF_DELAY = JfrProfiling.PREF_DELAY;
+	private static final String PREF_MAXSIZE = JfrProfiling.PREF_MAXSIZE;
+	private static final String PREF_DUMP_ON_EXIT = JfrProfiling.PREF_DUMP_ON_EXIT;
 
 	private org.osgi.service.prefs.Preferences prefs() {
-		return org.eclipse.core.runtime.preferences.InstanceScope.INSTANCE
-				.getNode(GamaDevToolsActivator.PLUGIN_ID);
+		return JfrProfiling.prefs();
 	}
 
 	public JfrRecordingDialog(final Shell shell) {
@@ -135,9 +131,6 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 		new Label(options, SWT.NONE).setText("Max size:");
 		maxsize = text(options, "e.g. 100m");
 
-		new Label(options, SWT.NONE).setText("Filename:");
-		filename = text(options, "e.g. gama.jfr");
-
 		new Label(options, SWT.NONE).setText("");
 		dumpOnExit = new Button(options, SWT.CHECK);
 		dumpOnExit.setText("Dump on exit");
@@ -181,26 +174,15 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 		duration.setText(profile.duration());
 		delay.setText(profile.delay());
 		maxsize.setText(profile.maxsize());
-		filename.setText(profile.filename());
 		dumpOnExit.setSelection(profile.dumpOnExit());
 		applying = false;
 		updateArgument();
 	}
 
-	/** Rebuilds the VM argument from the option fields. */
+	/** Rebuilds the VM argument from the option fields. The recording filename is chosen automatically. */
 	private void updateArgument() {
-		List<String> options = new ArrayList<>();
-		if (settings.getSelectionIndex() == 1) { options.add("settings=profile"); }
-		add(options, "delay", delay.getText());
-		add(options, "duration", duration.getText());
-		add(options, "maxsize", maxsize.getText());
-		add(options, "filename", filename.getText());
-		if (dumpOnExit.getSelection()) { options.add("dumponexit=true"); }
-		argument.setText(options.isEmpty() ? FLAG : FLAG + "=" + String.join(",", options));
-	}
-
-	private static void add(final List<String> options, final String name, final String value) {
-		if (!value.strip().isEmpty()) { options.add(name + "=" + value.strip()); }
+		argument.setText(JfrProfiling.buildArgument(settings.getSelectionIndex(), duration.getText(),
+				delay.getText(), maxsize.getText(), null, dumpOnExit.getSelection()));
 	}
 
 	private void refresh() {
@@ -253,7 +235,6 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 		duration.setText(prefs().get(PREF_DURATION, ""));
 		delay.setText(prefs().get(PREF_DELAY, ""));
 		maxsize.setText(prefs().get(PREF_MAXSIZE, ""));
-		filename.setText(prefs().get(PREF_FILENAME, ""));
 		dumpOnExit.setSelection(prefs().getBoolean(PREF_DUMP_ON_EXIT, false));
 		applying = false;
 		updateArgument();
@@ -269,7 +250,6 @@ public final class JfrRecordingDialog extends TitleAreaDialog {
 		preferences.put(PREF_DURATION, duration.getText());
 		preferences.put(PREF_DELAY, delay.getText());
 		preferences.put(PREF_MAXSIZE, maxsize.getText());
-		preferences.put(PREF_FILENAME, filename.getText());
 		preferences.putBoolean(PREF_DUMP_ON_EXIT, dumpOnExit.getSelection());
 	}
 
