@@ -44,6 +44,7 @@ import gama.ui.devtools.launch.GamaLaunches;
 import gama.ui.devtools.launch.GamaLaunches.Flavor;
 import gama.ui.devtools.launch.GamaStartupMonitor;
 import gama.ui.devtools.launch.JfrProfiling;
+import gama.ui.devtools.launch.JfrProfilingDialog;
 import gama.ui.devtools.util.ResourceUtils;
 import gama.ui.devtools.util.ExplorerRefresh;
 import gama.ui.devtools.install.InstallModel.Kind;
@@ -106,17 +107,19 @@ public final class LaunchGamaHandler extends AbstractHandler {
 	}
 
 	/**
-	 * Applies the JFR settings configured through GAMA &gt; Run... &gt; Configure profiling... to the configuration,
-	 * launches it, then removes those settings again and opens the recording folder in the operating system once GAMA
-	 * has terminated.
+	 * Opens the profiling configuration dialog; when the user chooses Profile, applies the configured JFR settings to
+	 * the configuration and launches it, then removes those settings again and opens the recording folder in the
+	 * operating system once GAMA has terminated.
 	 */
 	private static void profileLaunch(final Shell shell, final ILaunchConfiguration config, final Flavor flavor) {
+		JfrProfilingDialog dialog = new JfrProfilingDialog(shell, flavor);
+		if (dialog.open() != Window.OK) { return; }
 		try {
 			IProject folder = JfrProfiling.profilingFolder();
-			String fileName = JfrProfiling.recordingFileName(flavor);
+			String fileName = dialog.recordingFileName();
 			String recordingPath = folder.getLocation().append(fileName).toOSString();
 			String originalVmArguments = config.getAttribute(IJavaLaunchConfigurationConstants.ATTR_VM_ARGUMENTS, "");
-			ILaunchConfiguration toLaunch = JfrProfiling.installRecording(config, recordingPath);
+			ILaunchConfiguration toLaunch = JfrProfiling.installRecording(config, dialog.argument(), recordingPath);
 			String configName = toLaunch.getName();
 			String configTypeId = toLaunch.getType().getIdentifier();
 			var manager = DebugPlugin.getDefault().getLaunchManager();
