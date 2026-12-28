@@ -165,7 +165,7 @@ public final class JfrProfilingDialog extends TitleAreaDialog {
 				return;
 			}
 			persist();
-			close();
+			okPressed();
 			return;
 		}
 		super.buttonPressed(buttonId);
