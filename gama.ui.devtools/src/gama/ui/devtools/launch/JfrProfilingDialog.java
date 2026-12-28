@@ -36,6 +36,7 @@ public final class JfrProfilingDialog extends TitleAreaDialog {
 
 	private final Flavor flavor;
 	private final String fileName;
+	private String confirmedArgument;
 	private Text duration;
 	private Text delay;
 	private Text maxsize;
@@ -63,9 +64,9 @@ public final class JfrProfilingDialog extends TitleAreaDialog {
 		return fileName;
 	}
 
-	/** The recording argument configured in this dialog. */
+	/** The recording argument confirmed when the dialog closed; the widgets are disposed afterwards. */
 	public String argument() {
-		return argument.getText().strip();
+		return confirmedArgument;
 	}
 
 	@Override
@@ -165,6 +166,7 @@ public final class JfrProfilingDialog extends TitleAreaDialog {
 				return;
 			}
 			persist();
+			confirmedArgument = argument.getText().strip();
 			okPressed();
 			return;
 		}
