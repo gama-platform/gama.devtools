@@ -229,12 +229,11 @@
          
          <!-- Run GAMA -->
          <menu id="gama.ui.devtools.menu.run" label="Run...">
-            <command commandId="gama.ui.devtools.launchGama" label="Configure runs..." style="push">
+            <command commandId="gama.ui.devtools.launchGama" label="Configurations..." style="push">
                <parameter name="gama.ui.devtools.launchMode" value="configure"/>
             </command>
-            <command commandId="gama.ui.devtools.cleanNextRun" label="Clean next run..." style="push"/>
             <separator name="run-sep" visible="true"/>
-            <command commandId="gama.ui.devtools.launchGama" label="Run UI" style="push">
+            <command commandId="gama.ui.devtools.launchGama" label="Run GUI" style="push">
                <parameter name="gama.ui.devtools.launchFlavor" value="GUI"/>
                <parameter name="gama.ui.devtools.launchMode" value="run"/>
             </command>
@@ -247,7 +246,7 @@
                <parameter name="gama.ui.devtools.launchMode" value="run"/>
             </command>
             <separator name="debug-sep" visible="true"/>
-            <command commandId="gama.ui.devtools.launchGama" label="Debug UI" style="push">
+            <command commandId="gama.ui.devtools.launchGama" label="Debug GUI" style="push">
                <parameter name="gama.ui.devtools.launchFlavor" value="GUI"/>
                <parameter name="gama.ui.devtools.launchMode" value="debug"/>
             </command>
@@ -256,13 +255,22 @@
                <parameter name="gama.ui.devtools.launchMode" value="debug"/>
             </command>
             <separator name="jfr-sep" visible="true"/>
-            <command commandId="gama.ui.devtools.launchGama" label="Profile GUI" style="push">
+            <command commandId="gama.ui.devtools.launchGama" label="Profile GUI..." style="push">
                <parameter name="gama.ui.devtools.launchFlavor" value="GUI"/>
                <parameter name="gama.ui.devtools.launchMode" value="profile"/>
             </command>
-            <command commandId="gama.ui.devtools.launchGama" label="Profile Headless" style="push">
+            <command commandId="gama.ui.devtools.launchGama" label="Profile Headless..." style="push">
                <parameter name="gama.ui.devtools.launchFlavor" value="HEADLESS"/>
                <parameter name="gama.ui.devtools.launchMode" value="profile"/>
+            </command>
+            <separator
+                  name="run-sep2"
+                  visible="true">
+            </separator>
+            <command
+                  commandId="gama.ui.devtools.cleanNextRun"
+                  label="Clean next run..."
+                  style="push">
             </command>
          </menu>
          
