@@ -173,6 +173,18 @@
                id="gama.ui.devtools.menu.check"
                label="Maintain...">
             <command
+                  commandId="gama.ui.devtools.rebuildProcessorJar"
+                  style="push">
+            </command>
+            <command
+                  commandId="gama.ui.devtools.regenerateGrammar"
+                  style="push">
+            </command>
+            <separator
+                  name="gama.ui.devtools.separator22"
+                  visible="true">
+            </separator>
+            <command
                   commandId="gama.ui.devtools.workspaceDoctor"
                   style="push">
             </command>
@@ -184,18 +196,6 @@
                      name="gama.ui.devtools.scope"
                      value="all">
                </parameter>
-            </command>
-            <separator
-                  name="gama.ui.devtools.separator22"
-                  visible="true">
-            </separator>
-            <command
-                  commandId="gama.ui.devtools.rebuildProcessorJar"
-                  style="push">
-            </command>
-            <command
-                  commandId="gama.ui.devtools.regenerateGrammar"
-                  style="push">
             </command>
             <separator
                   name="gama.ui.devtools.separator33"
